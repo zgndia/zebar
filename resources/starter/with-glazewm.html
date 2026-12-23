@@ -37,11 +37,116 @@
 
       createRoot(document.getElementById('root')).render(<App />);
 
+      function hasUrgentWindow(node) {
+        if (!node || typeof node !== 'object') return false;
+        if (node.isUrgent === true) return true;
+        if (Array.isArray(node.children)) {
+          return node.children.some(hasUrgentWindow);
+        }
+        return false;
+      }
+
       function App() {
         const [output, setOutput] = useState(providers.outputMap);
+        const [urgentWorkspaces, setUrgentWorkspaces] = useState(
+          () => new Set(),
+        );
 
         useEffect(() => {
           providers.onOutput(() => setOutput(providers.outputMap));
+        }, []);
+
+        useEffect(() => {
+          const workspaces = output.glazewm?.currentWorkspaces;
+          if (!Array.isArray(workspaces)) return;
+
+          setUrgentWorkspaces(prev => {
+            let changed = false;
+            const next = new Set(prev);
+            for (const ws of workspaces) {
+              if (ws.hasFocus) {
+                if (next.delete(ws.name)) changed = true;
+              } else if (hasUrgentWindow(ws)) {
+                if (!next.has(ws.name)) {
+                  next.add(ws.name);
+                  changed = true;
+                }
+              }
+            }
+            return changed ? next : prev;
+          });
+        }, [output.glazewm?.currentWorkspaces]);
+
+        useEffect(() => {
+          let cancelled = false;
+          let ws = null;
+          let retryTimer = null;
+
+          const connect = () => {
+            if (cancelled) return;
+            try {
+              ws = new WebSocket('ws://127.0.0.1:6123');
+            } catch {
+              retryTimer = setTimeout(connect, 2000);
+              return;
+            }
+
+            ws.addEventListener('open', () => {
+              try {
+                ws.send('sub -e window_urgency_changed');
+              } catch {
+                // ignore
+              }
+            });
+
+            ws.addEventListener('message', event => {
+              try {
+                const msg = JSON.parse(event.data);
+                const data = msg?.data;
+                if (data?.eventType !== 'window_urgency_changed') return;
+                const wsName = data.workspaceName;
+                if (!wsName) return;
+
+                const currentWs =
+                  providers.outputMap.glazewm?.currentWorkspaces ?? [];
+                const target = currentWs.find(w => w.name === wsName);
+                if (target?.hasFocus) return;
+
+                setUrgentWorkspaces(prev => {
+                  const next = new Set(prev);
+                  if (data.updatedWindow?.isUrgent) {
+                    if (next.has(wsName)) return prev;
+                    next.add(wsName);
+                  } else if (!hasUrgentWindow(target)) {
+                    if (!next.delete(wsName)) return prev;
+                  } else {
+                    return prev;
+                  }
+                  return next;
+                });
+              } catch {
+                // ignore malformed IPC messages
+              }
+            });
+
+            ws.addEventListener('close', () => {
+              if (!cancelled) {
+                retryTimer = setTimeout(connect, 2000);
+              }
+            });
+          };
+
+          connect();
+
+          return () => {
+            cancelled = true;
+            if (retryTimer) clearTimeout(retryTimer);
+            try {
+              ws?.close();
+            } catch {
+              // ignore
+            }
+          };
         }, []);
 
         // Get icon to show for current network status.
@@ -127,7 +232,7 @@
                 <div className="workspaces">
                   {output.glazewm.currentWorkspaces.map(workspace => (
                     <button
-                      className={`workspace ${workspace.hasFocus ? 'focused' : ''} ${workspace.isDisplayed ? 'displayed' : ''}`}
+                      className={`workspace ${workspace.hasFocus ? 'focused' : ''} ${workspace.isDisplayed ? 'displayed' : ''} ${!workspace.hasFocus && urgentWorkspaces.has(workspace.name) ? 'urgent' : ''}`}
                       onClick={() =>
                         output.glazewm.runCommand(
                           `focus --workspace ${workspace.name}`,

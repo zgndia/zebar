@@ -2,7 +2,7 @@
   <img src="packages/desktop/resources/icons/icon.png" alt="Zebar logo" width="96" height="96">
 </p>
 
-<h1 align="center">Zebar</h1>
+<h1 align="center">Zebar (fork)</h1>
 
 <p align="center">
   <strong>Customizable desktop taskbars and widgets with native CPU/GPU stats.</strong><br>
@@ -35,13 +35,15 @@ Zebar runs desktop taskbars, status bars, and popups inside native webviews via 
 
 - **Native Windows CPU and GPU metrics:** `CpuProvider` calculates CPU usage from Win32 `GetSystemTimes` deltas (falling back to `sysinfo` on the first sample and on non-Windows hosts) and reads NVIDIA GPU utilization from `nvml.dll` with a cached, windowless `nvidia-smi` fallback. The reading is exposed as `gpuUsage` on the `cpu` provider output — no Python runtime or `shellCommands` privilege required.
 - **Floating island starter bar:** replaces `resources/starter/` (`styles.css`, `with-glazewm.html`, `zpack.json`) with a `48px`-tall translucent rounded bar using `JetBrains Mono` / `Cascadia Code`, light and dark `prefers-color-scheme` themes, `#8dbcff` / `#5c8dff` accents matching `zgndia/glazewm`, animated workspace pills, and live CPU/GPU percentages (highlighted above `85%`).
-- **Fork metadata and GlazeWM wiring:** updates the default `settings.json` `$schema` URL and starter pack `repositoryUrl` to `zgndia/zebar`, and is referenced by `zgndia/glazewm`'s installer script and bundle localization.
+- **Breathing urgency indicator on unfocused workspaces:** subscribes to GlazeWM's `window_urgency_changed` IPC event (and reconciles `isUrgent` flags across `currentWorkspaces`) so unfocused workspace pills breathe in the accent color (`#8dbcff` / `#5c8dff`) when an app flashes for attention, stopping once that workspace is focused. Respects `prefers-reduced-motion: reduce`.
+- **Fork metadata and GlazeWM wiring:** updates the default `settings.json` `$schema` URL and starter pack `repositoryUrl` to `zgndia/zebar`, refreshes `packages/client-api`'s GlazeWM provider on `window_urgency_changed`, and is referenced by `zgndia/glazewm`'s installer script and bundle localization.
 
 ## Features
 
 | Feature | What you can do |
 | --- | --- |
 | **Floating island default bar** | Launch `starter` / `with-glazewm` with workspace pills, clock, pause and binding-mode indicators, network, memory, CPU, GPU, battery, and weather. |
+| **Workspace urgency breathing** | Highlight unfocused GlazeWM workspaces with a breathing accent animation when a window requests attention, clearing once focused. |
 | **Built-in GPU readout** | Read `cpu.gpuUsage` directly from the `cpu` provider on Windows hosts with an NVIDIA GPU without spawning a helper script. |
 | **Zero shell privileges in `starter`** | Run the default GlazeWM widget with `privileges.shellCommands: []` and `resizable: false`. |
 
@@ -134,7 +136,7 @@ Zebar connects to:
 - **`ipinfo.io`**: IP and approximate geolocation lookups when the `ip` provider is active.
 - **`api.open-meteo.com`**: weather forecasts when the `weather` provider is active.
 - **`nerdfonts.com`, `unpkg.com`, `esm.sh`**: icon font, Babel standalone, React, and `zebar@3.0` imports used by the buildless `starter` pack.
-- **`127.0.0.1`**: local loopback asset server (`/__zebar/init`).
+- **`127.0.0.1`**: local loopback asset server (`/__zebar/init`) and GlazeWM WebSocket IPC (`ws://127.0.0.1:6123` for `window_urgency_changed` updates).
 
 This fork adds no telemetry or background upload endpoints; network requests come only from enabled providers, marketplace actions, and starter-pack CDN imports.
 
@@ -151,6 +153,6 @@ Licensed under the [GNU General Public License v3.0](LICENSE.md).
 <div align="center">
 <br>
 
-**Zebar** · *Fork built to pair with [zgndia/glazewm](https://github.com/zgndia/glazewm)*
+**Zebar (fork)** · *Fork built to pair with [zgndia/glazewm](https://github.com/zgndia/glazewm)*
 
 </div>

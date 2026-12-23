@@ -65,6 +65,28 @@
   }
 }
 
+@keyframes workspaceBreathe {
+  0%,
+  100% {
+    background: rgba(141 188 255 / 14%);
+    color: inherit;
+    box-shadow: 0 0 0 0 rgba(141 188 255 / 0%);
+  }
+  50% {
+    background: rgba(141 188 255 / 72%);
+    color: #0b1020;
+    box-shadow: 0 0 12px 1px rgba(141 188 255 / 55%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace.urgent:not(.focused) {
+    animation: none;
+    background: rgba(141 188 255 / 45%);
+    color: #0b1020;
+  }
+}
+
 @media (prefers-color-scheme: light) {
   body {
     color: var(--text-color-light);
@@ -91,6 +113,10 @@
     &.displayed {
       background: rgba(92 141 255 / 20%);
       color: var(--text-color-light);
+    }
+
+    &.urgent:not(.focused) {
+      animation: workspaceBreathe 1.8s ease-in-out infinite;
     }
   }
 
@@ -132,6 +158,10 @@
     &.displayed {
       background: rgba(141 188 255 / 18%);
       color: rgba(255 255 255 / 96%);
+    }
+
+    &.urgent:not(.focused) {
+      animation: workspaceBreathe 1.8s ease-in-out infinite;
     }
   }
 
