@@ -28,7 +28,7 @@
       const providers = zebar.createProviderGroup({
         network: { type: 'network' },
         glazewm: { type: 'glazewm' },
-        cpu: { type: 'cpu' },
+        cpu: { type: 'cpu', refreshInterval: 1500 },
         date: { type: 'date', formatting: 'EEE d MMM t' },
         battery: { type: 'battery' },
         memory: { type: 'memory' },
@@ -127,7 +127,7 @@
                 <div className="workspaces">
                   {output.glazewm.currentWorkspaces.map(workspace => (
                     <button
-                      className={`workspace ${workspace.hasFocus && 'focused'} ${workspace.isDisplayed && 'displayed'}`}
+                      className={`workspace ${workspace.hasFocus ? 'focused' : ''} ${workspace.isDisplayed ? 'displayed' : ''}`}
                       onClick={() =>
                         output.glazewm.runCommand(
                           `focus --workspace ${workspace.name}`,
@@ -170,17 +170,6 @@
                       {bindingMode.displayName ?? bindingMode.name}
                     </button>
                   ))}
-
-                  <button
-                    className={`tiling-direction nf ${
-                      output.glazewm.tilingDirection === 'horizontal'
-                        ? 'nf-md-swap_horizontal'
-                        : 'nf-md-swap_vertical'
-                    }`}
-                    onClick={() =>
-                      output.glazewm.runCommand('toggle-tiling-direction')
-                    }
-                  ></button>
                 </>
               )}
 
@@ -201,12 +190,23 @@
               {output.cpu && (
                 <div className="cpu">
                   <i className="nf nf-oct-cpu"></i>
-
-                  {/* Change the text color if the CPU usage is high. */}
                   <span
                     className={output.cpu.usage > 85 ? 'high-usage' : ''}
                   >
                     {Math.round(output.cpu.usage)}%
+                  </span>
+                </div>
+              )}
+
+              {typeof output.cpu?.gpuUsage === 'number' && (
+                <div className="gpu">
+                  <i className="nf nf-md-expansion_card"></i>
+                  <span
+                    className={
+                      output.cpu.gpuUsage > 85 ? 'high-usage' : ''
+                    }
+                  >
+                    {Math.round(output.cpu.gpuUsage)}%
                   </span>
                 </div>
               )}

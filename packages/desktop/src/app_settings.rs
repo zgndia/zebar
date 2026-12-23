@@ -193,7 +193,7 @@ impl AppSettings {
 
     let default_settings = AppSettingsValue {
       schema: Some(format!(
-        "https://github.com/glzr-io/zebar/raw/v{}/resources/settings-schema.json",
+        "https://github.com/zgndia/zebar/raw/v{}/resources/settings-schema.json",
         VERSION_NUMBER
       )),
       startup_configs: vec![StartupConfig {

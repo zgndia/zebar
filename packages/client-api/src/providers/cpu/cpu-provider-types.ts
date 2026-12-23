@@ -14,6 +14,7 @@ export type CpuProvider = Provider<CpuProviderConfig, CpuOutput>;
 export interface CpuOutput {
   frequency: number;
   usage: number;
+  gpuUsage?: number | null;
   logicalCoreCount: number;
   physicalCoreCount: number;
   vendor: string;
