@@ -14,6 +14,8 @@
   <a href="#scoop"><img src="https://img.shields.io/badge/Scoop-glazefork%2Fzefork-0d244f?style=for-the-badge" alt="Install via Scoop"></a>
 </p>
 
+---
+
 ZeFork runs desktop taskbars, status bars, and popups inside native webviews via Tauri instead of bundling Electron. Formerly published as `zgndia/zebar`, it pairs with [GlazeFork](https://github.com/zgndia/glazefork), replaces the default `starter` pack with a translucent floating island bar, and moves Windows CPU and NVIDIA GPU usage polling into Rust so widgets need no helper script or shell privilege.
 
 ![ZeFork floating translucent top bar showing GlazeFork workspaces, date and time, memory, CPU, GPU, and weather](resources/starter/resources/preview-image-1.png)
