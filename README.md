@@ -9,6 +9,15 @@
   Windows, macOS, and Linux · Native webview widgets · GPL-3.0 · Fork of <a href="https://github.com/glzr-io/zebar">glzr-io/zebar</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/zgndia/zebar/releases/latest">
+    <img src="https://img.shields.io/github/v/release/zgndia/zebar?label=Install%20Latest&amp;style=for-the-badge&amp;color=5c8dff&amp;logo=windows" alt="Install latest Zebar release">
+  </a>
+  <a href="#scoop">
+    <img src="https://img.shields.io/badge/Scoop-glzr%2Fzebar-2b3446?style=for-the-badge" alt="Install via Scoop">
+  </a>
+</p>
+
 ---
 
 Zebar runs desktop taskbars, status bars, and popups inside native webviews via Tauri instead of bundling Electron. This fork pairs with [zgndia/glazewm](https://github.com/zgndia/glazewm), replaces the default `starter` pack with a translucent floating island bar, and moves Windows CPU and NVIDIA GPU usage polling into the Rust backend so no Python script or shell privilege is needed.
