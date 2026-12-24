@@ -85,10 +85,27 @@ impl AppSettings {
 
     let marketplace_meta_dir = config_dir.join(".marketplace");
 
-    let marketplace_download_dir = app_handle
+    let zefork_download_dir = app_handle
       .path()
       .resolve("zefork/downloads", BaseDirectory::Data)
       .context("Unable to resolve app data directory.")?;
+    let legacy_download_dir = app_handle
+      .path()
+      .resolve("zebar/downloads", BaseDirectory::Data)
+      .context("Unable to resolve legacy app data directory.")?;
+    let marketplace_download_dir = if zefork_download_dir.exists()
+      && fs::read_dir(&zefork_download_dir)
+        .is_ok_and(|mut entries| entries.next().is_some())
+    {
+      zefork_download_dir
+    } else if legacy_download_dir.exists()
+      && fs::read_dir(&legacy_download_dir)
+        .is_ok_and(|mut entries| entries.next().is_some())
+    {
+      legacy_download_dir
+    } else {
+      zefork_download_dir
+    };
 
     let migration_file = app_handle
       .path()
