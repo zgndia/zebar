@@ -1,0 +1,44 @@
+diff --git a/dist/index.js b/dist/index.js
+index 3613df1752c00871ea829e713157e3b07497ff06..1621f76e5c0b20b4015b50f83438c4a228a37ff8 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -225,7 +225,7 @@ function validate(formState) {
+   }
+   const result = options.schema.safeParse(formValue);
+   fieldStates.errorFieldPaths.clear();
+-  for (const error of result.error?.errors ?? []) {
++  for (const error of result.error?.issues ?? result.error?.errors ?? []) {
+     const errorPath = error.path.join(".");
+     const existingErrors = fieldStates.errorFieldPaths.get(errorPath) ?? [];
+     fieldStates.errorFieldPaths.set(errorPath, [
+@@ -249,7 +249,7 @@ function validateField(formState, fieldPath) {
+       fieldStates.errorFieldPaths.delete(errorFieldPath);
+     }
+   }
+-  for (const error of result.error?.errors ?? []) {
++  for (const error of result.error?.issues ?? result.error?.errors ?? []) {
+     const errorPath = error.path.join(".");
+     if (errorPath.startsWith(fieldPath)) {
+       const existingErrors = fieldStates.errorFieldPaths.get(errorPath) ?? [];
+diff --git a/dist/index.jsx b/dist/index.jsx
+index e2eb2f5a3bc33cfe6a114a5ab20c16fb1103d383..7338fee219658979bbda5c022ea47e4dc4dd4671 100644
+--- a/dist/index.jsx
++++ b/dist/index.jsx
+@@ -223,7 +223,7 @@ function validate(formState) {
+   }
+   const result = options.schema.safeParse(formValue);
+   fieldStates.errorFieldPaths.clear();
+-  for (const error of result.error?.errors ?? []) {
++  for (const error of result.error?.issues ?? result.error?.errors ?? []) {
+     const errorPath = error.path.join(".");
+     const existingErrors = fieldStates.errorFieldPaths.get(errorPath) ?? [];
+     fieldStates.errorFieldPaths.set(errorPath, [
+@@ -247,7 +247,7 @@ function validateField(formState, fieldPath) {
+       fieldStates.errorFieldPaths.delete(errorFieldPath);
+     }
+   }
+-  for (const error of result.error?.errors ?? []) {
++  for (const error of result.error?.issues ?? result.error?.errors ?? []) {
+     const errorPath = error.path.join(".");
+     if (errorPath.startsWith(fieldPath)) {
+       const existingErrors = fieldStates.errorFieldPaths.get(errorPath) ?? [];
