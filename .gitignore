@@ -19,6 +19,7 @@ gen
 
 # Misc
 .DS_Store
+.impeccable/
 *.pem
 *.env
 examples/settings.json
