@@ -81,7 +81,22 @@ Modified by `zgndia` (December 2026) relative to upstream `glzr-io/zebar` `main`
 
 ## Install
 
-Prebuilt GitHub Release installers are not published for `zgndia/zebar` yet. Build and run from source:
+### Windows installer
+
+Download the latest unsigned Windows MSI (`x64` or `arm64`) from [zgndia/zebar Releases](https://github.com/zgndia/zebar/releases/latest) and verify against the attached `SHA256SUMS.txt`. Because builds are currently unsigned, Windows SmartScreen may show a prompt on first run.
+
+Existing `~/.glzr/zebar/` settings and widget packs work as-is.
+
+### Scoop
+
+```powershell
+scoop bucket add glzr https://github.com/zgndia/scoop-glzr
+scoop install glzr/zebar
+```
+
+To upgrade later, run `scoop update glzr/zebar`.
+
+### Build from source
 
 1. **Install prerequisites:** Rust (`nightly`, pinned in `rust-toolchain.toml`), Node.js 20+, `pnpm` (`9.4.0`), and Microsoft Edge WebView2 on Windows. On Ubuntu, install the GTK and WebKit2GTK packages listed in `.github/workflows/build.yaml` (`libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf`).
 2. **Clone and build the frontend packages:**
@@ -97,7 +112,7 @@ Prebuilt GitHub Release installers are not published for `zgndia/zebar` yet. Bui
    pnpm dev
 
    # Release binary (PowerShell)
-   $env:VERSION_NUMBER = "3.3.1"
+   $env:VERSION_NUMBER = "3.3.2"
    cargo build --release -p zebar
    ```
 
@@ -120,7 +135,7 @@ zebar start-widget-preset --pack glzr-io.starter --widget-name with-glazewm --pr
 ### Limits
 
 - `gpuUsage` currently supports NVIDIA GPUs on Windows only.
-- No prebuilt Windows MSI, macOS DMG, or Linux packages are attached to `zgndia/zebar` releases yet.
+- Prebuilt GitHub Release installers currently cover Windows (`x64` and `arm64` MSI, unsigned); macOS and Linux require building from source.
 - `vanilla.html` and `with-komorebi.html` still use `40px` preset heights in `zpack.json` while sharing `styles.css` padding (`8px 14px 4px 14px`); `with-glazewm` is sized at `48px`.
 - On Windows, startup can fail if the Microsoft Edge WebView2 Evergreen runtime is missing or outdated.
 
