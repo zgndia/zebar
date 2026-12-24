@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Customizable desktop taskbars and widgets with native CPU/GPU stats.</strong><br>
-  Windows, macOS, and Linux · Native webview widgets · Fork of <a href="https://github.com/glzr-io/zebar">glzr-io/zebar</a>
+  Windows, macOS, and Linux · Native webview widgets · GPL-3.0 · Fork of <a href="https://github.com/glzr-io/zebar">glzr-io/zebar</a>
 </p>
 
 ---
@@ -28,10 +28,15 @@ Zebar runs desktop taskbars, status bars, and popups inside native webviews via 
   <a href="#platform-support">Platform support</a> ·
   <a href="#install">Install</a> ·
   <a href="#what-to-expect">What to expect</a> ·
-  <a href="#files-and-network">Files and network</a>
+  <a href="#files-and-network">Files and network</a> ·
+  <a href="#license--attribution">License &amp; attribution</a>
 </p>
 
 ## Changes from glzr-io/zebar
+
+Modified by `zgndia` (December 2026) relative to upstream `glzr-io/zebar` `main` ([`5f90d34`](https://github.com/glzr-io/zebar/commit/5f90d34), 2026-09-26). Every change below is an original addition by `zgndia`.
+
+### Original additions by zgndia
 
 - **Native Windows CPU and GPU metrics:** `CpuProvider` calculates CPU usage from Win32 `GetSystemTimes` deltas (falling back to `sysinfo` on the first sample and on non-Windows hosts) and reads NVIDIA GPU utilization from `nvml.dll` with a cached, windowless `nvidia-smi` fallback. The reading is exposed as `gpuUsage` on the `cpu` provider output — no Python runtime or `shellCommands` privilege required.
 - **Floating island starter bar:** replaces `resources/starter/` (`styles.css`, `with-glazewm.html`, `zpack.json`) with a `48px`-tall translucent rounded bar using `JetBrains Mono` / `Cascadia Code`, light and dark `prefers-color-scheme` themes, `#8dbcff` / `#5c8dff` accents matching `zgndia/glazewm`, animated workspace pills, and live CPU/GPU percentages (highlighted above `85%`).
@@ -40,12 +45,12 @@ Zebar runs desktop taskbars, status bars, and popups inside native webviews via 
 
 ## Features
 
-| Feature | What you can do |
-| --- | --- |
-| **Floating island default bar** | Launch `starter` / `with-glazewm` with workspace pills, clock, pause and binding-mode indicators, network, memory, CPU, GPU, battery, and weather. |
-| **Workspace urgency breathing** | Highlight unfocused GlazeWM workspaces with a breathing accent animation when a window requests attention, clearing once focused. |
-| **Built-in GPU readout** | Read `cpu.gpuUsage` directly from the `cpu` provider on Windows hosts with an NVIDIA GPU without spawning a helper script. |
-| **Zero shell privileges in `starter`** | Run the default GlazeWM widget with `privileges.shellCommands: []` and `resizable: false`. |
+| Feature | What you can do | Origin |
+| --- | --- | --- |
+| **Floating island default bar** | Launch `starter` / `with-glazewm` with workspace pills, clock, pause and binding-mode indicators, network, memory, CPU, GPU, battery, and weather. | `zgndia` |
+| **Workspace urgency breathing** | Highlight unfocused GlazeWM workspaces with a breathing accent animation when a window requests attention, clearing once focused. | `zgndia` |
+| **Built-in GPU readout** | Read `cpu.gpuUsage` directly from the `cpu` provider on Windows hosts with an NVIDIA GPU without spawning a helper script. | `zgndia` |
+| **Zero shell privileges in `starter`** | Run the default GlazeWM widget with `privileges.shellCommands: []` and `resizable: false`. | `zgndia` |
 
 <details>
 <summary><b>Inherited features from glzr-io/zebar</b></summary>
@@ -144,11 +149,11 @@ This fork adds no telemetry or background upload endpoints; network requests com
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture notes and how to add providers. Run `pnpm dev` after installing dependencies to iterate on widgets locally.
 
-## Credits & Legal
+## License & Attribution
 
-Fork of [glzr-io/zebar](https://github.com/glzr-io/zebar) (Glzr Software Pte. Ltd.).
-
-Licensed under the [GNU General Public License v3.0](LICENSE.md).
+- **Upstream attribution:** Derivative work based on [glzr-io/zebar](https://github.com/glzr-io/zebar) (Glzr Software Pte. Ltd., Lars Berger, and upstream Zebar contributors; base commit [`5f90d34`](https://github.com/glzr-io/zebar/commit/5f90d34), 2026-09-26). This is an unofficial fork maintained at [zgndia/zebar](https://github.com/zgndia/zebar) and is not affiliated with or endorsed by Glzr Software Pte. Ltd.
+- **Companion fork:** Built to pair with [zgndia/glazewm](https://github.com/zgndia/glazewm) (fork of [glzr-io/glazewm](https://github.com/glzr-io/glazewm)).
+- **GPL-3.0 compliance & modification notice:** Modified by `zgndia` (December 2026); all original additions relative to upstream [`5f90d34`](https://github.com/glzr-io/zebar/commit/5f90d34) are documented in [Changes from glzr-io/zebar](#changes-from-glzr-iozebar) and git history. The unmodified GNU General Public License v3.0 text is preserved in [`LICENSE.md`](LICENSE.md). The entire fork and all modifications remain licensed under the [GNU General Public License v3.0](LICENSE.md); any redistribution of source or compiled binaries must retain [`LICENSE.md`](LICENSE.md) and provide corresponding source code under GPL-3.0.
 
 <div align="center">
 <br>
