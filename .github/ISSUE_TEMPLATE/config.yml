@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions, Roadmap & Upstream PR Triage (Discussions)
-    url: https://github.com/zgndia/zebar/discussions
+    url: https://github.com/zgndia/zefork/discussions
     about: Ask widget questions, share themes, and vote on roadmap / upstream PR ports.
-  - name: Companion window manager (zgndia/glazewm)
-    url: https://github.com/zgndia/glazewm/issues
-    about: Report tiling, animation, border, or IPC issues on zgndia/glazewm.
+  - name: Companion window manager (zgndia/glazefork)
+    url: https://github.com/zgndia/glazefork/issues
+    about: Report tiling, animation, border, or IPC issues on zgndia/glazefork.

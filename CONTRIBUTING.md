@@ -1,10 +1,10 @@
 # Contributing guide
 
-PRs are always a huge help 💛. This is a **Windows-first** community fork of [`glzr-io/zebar`](https://github.com/glzr-io/zebar) paired with [`zgndia/glazewm`](https://github.com/zgndia/glazewm). Check out issues marked as [`good first issue`](https://github.com/zgndia/zebar/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/zgndia/zebar/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) to get started, or join [GitHub Discussions](https://github.com/zgndia/zebar/discussions) for roadmap voting and upstream PR triage.
+PRs are always a huge help. This is a **Windows-first** community fork of [`glzr-io/zebar`](https://github.com/glzr-io/zebar) rebranded as **ZeFork** ([`zgndia/zefork`](https://github.com/zgndia/zefork)), paired with [`zgndia/glazefork`](https://github.com/zgndia/glazefork). Check out issues marked as [`good first issue`](https://github.com/zgndia/zefork/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/zgndia/zefork/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) to get started, or join [GitHub Discussions](https://github.com/zgndia/zefork/discussions) for roadmap voting and upstream PR triage.
 
 ## Compatibility & attribution contract
 
-- **Drop-in config compatibility:** Existing `~/.glzr/zebar/` settings and widget packs must keep working without breaking changes.
+- **Drop-in config compatibility:** Existing `~/.zefork/` and legacy `~/.glzr/zebar/` settings and widget packs must keep working without breaking changes.
 - **Windows-first release scope:** Automated fork releases default to Windows (`x64` and `arm64`) unless a co-maintainer adopts macOS/Linux builds.
 - **GPL-3.0 attribution:** When porting an upstream PR (from `glzr-io/zebar`) or adapting third-party code, preserve original author credit and note changes under GPL-3.0.
 
@@ -13,8 +13,8 @@ PRs are always a huge help 💛. This is a **Windows-first** community fork of [
 First fork, then clone the repo:
 
 ```shell
-git clone https://github.com/your-username/zebar.git
-cd zebar
+git clone https://github.com/your-username/zefork.git
+cd zefork
 ```
 
 Install **nightly Rust** (pinned in [`rust-toolchain.toml`](rust-toolchain.toml)) via [rustup](https://rustup.rs/), [Node.js v20+](https://nodejs.org/en/download), and `pnpm` (`9.4.0`), then run:
@@ -37,7 +37,7 @@ pnpm run lint
 pnpm run --filter zebar --filter @zebar/settings-ui build
 ```
 
-After making your changes, push to your fork and [submit a pull request](https://github.com/zgndia/zebar/pulls) against `main`. Please try to address only a single feature or fix in each PR so that it's easy to review.
+After making your changes, push to your fork and [submit a pull request](https://github.com/zgndia/zefork/pulls) against `main`. Please try to address only a single feature or fix in each PR so that it's easy to review.
 
 ## Architecture
 
@@ -50,7 +50,7 @@ Zebar is split into 2 main packages:
 
 - **Native Windows CPU/GPU metrics:** `CpuProvider` uses Win32 `GetSystemTimes` deltas (falling back to `sysinfo` on the first sample and non-Windows hosts) and reads NVIDIA GPU utilization from `nvml.dll` with a cached `nvidia-smi` fallback, exposed as `cpu.gpuUsage`.
 - **Floating island starter pack (`resources/starter/`):** Translucent `48px` rounded bar with light/dark `prefers-color-scheme` support, GlazeWM workspace pills, and live CPU/GPU stats without requiring shell privileges.
-- **Urgency event subscription (`packages/client-api` + `resources/starter/`):** Subscribes to `zgndia/glazewm`'s `window_urgency_changed` IPC event and animates unfocused urgent workspace pills.
+- **Urgency event subscription (`packages/client-api` + `resources/starter/`):** Subscribes to `zgndia/glazefork`'s `window_urgency_changed` IPC event and animates unfocused urgent workspace pills.
 
 ### How to create a new provider?
 

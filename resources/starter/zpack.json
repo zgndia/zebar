@@ -5,7 +5,7 @@
   "description": "A basic widget pack for testing and development.",
   "tags": ["topbar"],
   "previewImages": ["./resources/preview-image-1.png"],
-  "repositoryUrl": "https://github.com/zgndia/zebar",
+  "repositoryUrl": "https://github.com/zgndia/zefork",
   "widgets": [
     {
       "name": "vanilla",

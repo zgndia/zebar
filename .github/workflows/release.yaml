@@ -59,11 +59,11 @@ jobs:
             fi
           }
 
-          copy_if_exists "tmp/bundle-x86_64-pc-windows-msvc/tauri.msi" "zebar-$VERSION-x64.msi"
-          copy_if_exists "tmp/bundle-aarch64-pc-windows-msvc/tauri.msi" "zebar-$VERSION-arm64.msi"
-          copy_if_exists "tmp/bundle-universal-apple-darwin/tauri.dmg" "zebar-$VERSION.dmg"
-          copy_if_exists "tmp/bundle-x86_64-unknown-linux-gnu/tauri.deb" "zebar-$VERSION-x64.deb"
-          copy_if_exists "tmp/bundle-x86_64-unknown-linux-gnu/tauri.AppImage" "zebar-$VERSION-x64.AppImage"
+          copy_if_exists "tmp/bundle-x86_64-pc-windows-msvc/tauri.msi" "zefork-$VERSION-x64.msi"
+          copy_if_exists "tmp/bundle-aarch64-pc-windows-msvc/tauri.msi" "zefork-$VERSION-arm64.msi"
+          copy_if_exists "tmp/bundle-universal-apple-darwin/tauri.dmg" "zefork-$VERSION.dmg"
+          copy_if_exists "tmp/bundle-x86_64-unknown-linux-gnu/tauri.deb" "zefork-$VERSION-x64.deb"
+          copy_if_exists "tmp/bundle-x86_64-unknown-linux-gnu/tauri.AppImage" "zefork-$VERSION-x64.AppImage"
 
           if [ -z "$(ls -A release-assets)" ]; then
             echo "No release assets were found." >&2
@@ -91,11 +91,11 @@ jobs:
           fi
 
           ASSETS=()
-          [ -f "release-assets/zebar-$VERSION-x64.msi" ] && ASSETS+=("release-assets/zebar-$VERSION-x64.msi#$VERSION Installer (Windows x64)")
-          [ -f "release-assets/zebar-$VERSION-arm64.msi" ] && ASSETS+=("release-assets/zebar-$VERSION-arm64.msi#$VERSION Installer (Windows arm64)")
-          [ -f "release-assets/zebar-$VERSION.dmg" ] && ASSETS+=("release-assets/zebar-$VERSION.dmg#$VERSION Installer (macOS universal)")
-          [ -f "release-assets/zebar-$VERSION-x64.deb" ] && ASSETS+=("release-assets/zebar-$VERSION-x64.deb#$VERSION Installer (Linux .deb)")
-          [ -f "release-assets/zebar-$VERSION-x64.AppImage" ] && ASSETS+=("release-assets/zebar-$VERSION-x64.AppImage#$VERSION Installer (Linux AppImage)")
+          [ -f "release-assets/zefork-$VERSION-x64.msi" ] && ASSETS+=("release-assets/zefork-$VERSION-x64.msi#$VERSION Installer (Windows x64)")
+          [ -f "release-assets/zefork-$VERSION-arm64.msi" ] && ASSETS+=("release-assets/zefork-$VERSION-arm64.msi#$VERSION Installer (Windows arm64)")
+          [ -f "release-assets/zefork-$VERSION.dmg" ] && ASSETS+=("release-assets/zefork-$VERSION.dmg#$VERSION Installer (macOS universal)")
+          [ -f "release-assets/zefork-$VERSION-x64.deb" ] && ASSETS+=("release-assets/zefork-$VERSION-x64.deb#$VERSION Installer (Linux .deb)")
+          [ -f "release-assets/zefork-$VERSION-x64.AppImage" ] && ASSETS+=("release-assets/zefork-$VERSION-x64.AppImage#$VERSION Installer (Linux AppImage)")
           ASSETS+=("release-assets/SHA256SUMS.txt#SHA-256 Checksums")
 
           gh release create "${ARGS[@]}" "${ASSETS[@]}"

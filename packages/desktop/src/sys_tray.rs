@@ -148,7 +148,7 @@ enum SettingsRoute {
   Marketplace,
 }
 
-/// System tray icon for Zebar.
+/// System tray icon for ZeFork.
 pub struct SysTray {
   app_handle: AppHandle,
   app_settings: Arc<AppSettings>,
@@ -158,7 +158,7 @@ pub struct SysTray {
 }
 
 impl SysTray {
-  /// Creates a new system tray icon for Zebar.
+  /// Creates a new system tray icon for ZeFork.
   pub async fn new(
     app_handle: &AppHandle,
     app_settings: Arc<AppSettings>,
@@ -179,7 +179,7 @@ impl SysTray {
   }
 
   async fn create_tray_icon(&self) -> anyhow::Result<TrayIcon> {
-    let tooltip = format!("Zebar v{}", VERSION_NUMBER);
+    let tooltip = format!("ZeFork v{}", VERSION_NUMBER);
 
     // Linting: `mut` needed for Windows where `tray_icon` is modified with
     // additional click handler.
@@ -459,7 +459,7 @@ impl SysTray {
           "settings",
           WebviewUrl::App(route.into()),
         )
-        .title("Settings - Zebar")
+        .title("Settings - ZeFork")
         .focused(true)
         .visible(true)
         .inner_size(900., 600.)

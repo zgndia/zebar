@@ -152,18 +152,27 @@ fn output_query(app: &tauri::App, args: QueryArgs) -> anyhow::Result<()> {
   }
 }
 
-/// Starts Zebar - either with a specific widget or all widgets.
+/// Starts ZeFork - either with a specific widget or all widgets.
 async fn start_app(app: &mut tauri::App, cli: Cli) -> anyhow::Result<()> {
   let config_dir = match cli.command() {
     CliCommand::Startup(args) => args.config_dir,
     _ => None,
   }
-  .unwrap_or(
-    app
+  .unwrap_or({
+    let preferred = app
+      .path()
+      .resolve(".zefork", BaseDirectory::Home)
+      .context("Unable to get home directory.")?;
+    let legacy = app
       .path()
       .resolve(".glzr/zebar", BaseDirectory::Home)
-      .context("Unable to get home directory.")?,
-  );
+      .context("Unable to get home directory.")?;
+    if !preferred.exists() && legacy.exists() {
+      legacy
+    } else {
+      preferred
+    }
+  });
 
   setup_logging(&cli, &config_dir)?;
 
@@ -421,7 +430,8 @@ async fn open_widgets_by_cli_command(
 
 /// Initialize logging with the verbosity level specified in the CLI args.
 ///
-/// Error logs are saved to `~/.glzr/zebar/errors.log`.
+/// Error logs are saved to `<config_dir>/errors.log` (`~/.zefork` or
+/// legacy `~/.glzr/zebar`).
 fn setup_logging(cli: &Cli, config_dir: &Path) -> anyhow::Result<()> {
   let log_level = match cli.command() {
     CliCommand::Startup(args) => args.verbosity.level(),

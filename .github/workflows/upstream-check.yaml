@@ -19,7 +19,7 @@ jobs:
         shell: bash
         run: |
           UPSTREAM="glzr-io/zebar"
-          FORK="zgndia/zebar"
+          FORK="zgndia/zefork"
           TITLE="chore: sync upstream ${UPSTREAM} commits"
           COMPARE_URL="https://github.com/${FORK}/compare/main...glzr-io:zebar:main"
 

@@ -1,13 +1,13 @@
 name: Feature request
-description: Propose a feature, upstream PR port, or improvement for zgndia/zebar
+description: Propose a feature, upstream PR port, or improvement for zgndia/zefork
 title: '[feat]: '
 labels: ['enhancement']
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for suggesting an improvement for `zgndia/zebar`!
-        For open-ended brainstorming or roadmap votes, check [GitHub Discussions](https://github.com/zgndia/zebar/discussions).
+        Thanks for suggesting an improvement for `zgndia/zefork`!
+        For open-ended brainstorming or roadmap votes, check [GitHub Discussions](https://github.com/zgndia/zefork/discussions).
 
   - type: textarea
     id: problem

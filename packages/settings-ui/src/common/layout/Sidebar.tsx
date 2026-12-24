@@ -36,7 +36,7 @@ export function Sidebar(props: SidebarProps) {
       <div class="flex justify-between items-center">
         <img
           src="/logo-128x128.png"
-          alt="Zebar logo"
+          alt="ZeFork logo"
           class={cn(
             'w-8 h-8 m-2 ml-4 transition-all',
             isCollapsed() && 'w-5 h-5',

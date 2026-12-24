@@ -80,14 +80,14 @@ impl AppSettings {
   ) -> anyhow::Result<Self> {
     let webview_cache_dir = app_handle
       .path()
-      .resolve("zebar/webview-cache", BaseDirectory::Data)
+      .resolve("zefork/webview-cache", BaseDirectory::Data)
       .context("Unable to resolve app data directory.")?;
 
     let marketplace_meta_dir = config_dir.join(".marketplace");
 
     let marketplace_download_dir = app_handle
       .path()
-      .resolve("zebar/downloads", BaseDirectory::Data)
+      .resolve("zefork/downloads", BaseDirectory::Data)
       .context("Unable to resolve app data directory.")?;
 
     let migration_file = app_handle
@@ -193,12 +193,14 @@ impl AppSettings {
 
     let default_settings = AppSettingsValue {
       schema: Some(format!(
-        "https://github.com/zgndia/zebar/raw/v{}/resources/settings-schema.json",
+        "https://github.com/zgndia/zefork/raw/v{}/resources/settings-schema.json",
         VERSION_NUMBER
       )),
       startup_configs: vec![StartupConfig {
         pack: STARTER_PACK_ID.into(),
-        widget: match is_app_installed("glazewm") {
+        widget: match is_app_installed("glazefork")
+          || is_app_installed("glazewm")
+        {
           true => "with-glazewm".into(),
           false => "vanilla".into(),
         },

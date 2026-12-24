@@ -4,9 +4,9 @@
     "devUrl": "http://localhost:4200",
     "frontendDist": "../settings-ui/dist"
   },
-  "productName": "Zebar",
+  "productName": "ZeFork",
   "version": "0.0.0",
-  "identifier": "com.glzr.zebar",
+  "identifier": "com.zgndia.zefork",
   "bundle": {
     "active": true,
     "icon": [
@@ -16,9 +16,9 @@
       "resources/icons/icon.icns",
       "resources/icons/icon.ico"
     ],
-    "shortDescription": "Zebar",
+    "shortDescription": "ZeFork",
     "category": "Utility",
-    "publisher": "Glzr Software Pte. Ltd.",
+    "publisher": "zgndia",
     "resources": ["resources/*", "../../resources/**/*"],
     "targets": ["deb", "appimage", "msi", "dmg"],
     "windows": {
