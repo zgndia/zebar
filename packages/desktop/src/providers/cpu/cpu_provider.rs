@@ -45,16 +45,14 @@ fn calc_cpu_usage(
 #[cfg(target_os = "windows")]
 mod windows_sysmon {
   use std::{
-    ffi::c_void,
-    io::ErrorKind,
-    os::windows::process::CommandExt,
+    ffi::c_void, io::ErrorKind, os::windows::process::CommandExt,
     process::Command,
   };
 
   use windows::{
     core::{s, w},
     Win32::{
-      Foundation::{FILETIME, FreeLibrary, HMODULE},
+      Foundation::{FreeLibrary, FILETIME, HMODULE},
       System::{
         LibraryLoader::{GetProcAddress, LoadLibraryW},
         Threading::GetSystemTimes,
@@ -143,7 +141,8 @@ mod windows_sysmon {
 
     fn read_gpu_usage(&self) -> Option<f32> {
       let mut util = NvmlUtilization { gpu: 0, memory: 0 };
-      let status = unsafe { (self.get_utilization)(self.device, &mut util) };
+      let status =
+        unsafe { (self.get_utilization)(self.device, &mut util) };
       if status == 0 {
         Some(util.gpu.min(100) as f32)
       } else {
