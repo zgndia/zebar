@@ -19,7 +19,7 @@ $secrets = @(
 )
 
 foreach ($secret in $secrets) {
-  if (!(Test-Path "env:$secret")) {
+  if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($secret))) {
     Write-Output "Skipping signing due to missing secret '$secret'."
     Return
   }

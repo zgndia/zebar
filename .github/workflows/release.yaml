@@ -3,92 +3,92 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      draft-release:
-        type: boolean
-        default: false
-        description: Whether to publish the release as a draft.
-      npm-publish:
+      version_number:
+        type: string
+        required: true
+        description: Version number to release (e.g. `3.3.2`).
+      windows_only:
         type: boolean
         default: true
-        description: Whether to publish the release to npm.
+        description: Build and release Windows installers only.
+      draft:
+        type: boolean
+        default: false
+        description: Publish the GitHub Release as a draft.
 
 permissions:
   contents: write
-  issues: write
-  pull-requests: write
-  id-token: write
 
 concurrency:
   group: release
 
 jobs:
-  next-version:
-    uses: semantic-release-action/next-release-version/.github/workflows/next-release-version.yml@3c2d88ce0390012bac0b8383059a0b67d2594dc1
-
   build:
-    needs: [next-version]
     uses: ./.github/workflows/build.yaml
     secrets: inherit
     with:
-      version-number: ${{ needs.next-version.outputs.new-release-version }}
+      version-number: ${{ inputs.version_number }}
+      windows-only: ${{ inputs.windows_only }}
 
   release:
-    needs: [next-version, build]
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: bundle-**
+          pattern: bundle-*
           path: tmp
 
-      - uses: pnpm/action-setup@v4
+      - name: Stage release assets and checksums
+        shell: bash
+        env:
+          VERSION: v${{ inputs.version_number }}
+        run: |
+          mkdir -p release-assets
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
+          copy_if_exists() {
+            local src="$1"
+            local dst="$2"
+            if [ -f "$src" ]; then
+              cp "$src" "release-assets/$dst"
+            fi
+          }
 
-      - run: pnpm i
+          copy_if_exists "tmp/bundle-x86_64-pc-windows-msvc/tauri.msi" "zebar-$VERSION-x64.msi"
+          copy_if_exists "tmp/bundle-aarch64-pc-windows-msvc/tauri.msi" "zebar-$VERSION-arm64.msi"
+          copy_if_exists "tmp/bundle-universal-apple-darwin/tauri.dmg" "zebar-$VERSION.dmg"
+          copy_if_exists "tmp/bundle-x86_64-unknown-linux-gnu/tauri.deb" "zebar-$VERSION-x64.deb"
+          copy_if_exists "tmp/bundle-x86_64-unknown-linux-gnu/tauri.AppImage" "zebar-$VERSION-x64.AppImage"
 
-      - uses: glzr-io/actions/semantic-release@main
-        with:
-          gh-publish: true
-          gh-token: ${{ secrets.GITHUB_TOKEN }}
-          gh-draft-release: ${{ inputs.draft-release }}
-          gh-assets: |
-            [
-              {
-                "path": "tmp/bundle-x86_64-pc-windows-msvc/tauri.msi",
-                "name": "zebar-${nextRelease.gitTag}-opt1-x64.msi",
-                "label": "${nextRelease.gitTag} Installer (Windows x64)"
-              },
-              {
-                "path": "tmp/bundle-aarch64-pc-windows-msvc/tauri.msi",
-                "name": "zebar-${nextRelease.gitTag}-opt2-arm64.msi",
-                "label": "${nextRelease.gitTag} Installer (Windows arm64)"
-              },
-              {
-                "path": "tmp/bundle-universal-apple-darwin/tauri.dmg",
-                "name": "zebar-${nextRelease.gitTag}-opt3.dmg",
-                "label": "${nextRelease.gitTag} Installer (MacOS universal)"
-              },
-              {
-                "path": "tmp/bundle-x86_64-unknown-linux-gnu/tauri.deb",
-                "name": "zebar-${nextRelease.gitTag}-opt4-x64.deb",
-                "label": "${nextRelease.gitTag} Installer (Linux .deb)"
-              },
-              {
-                "path": "tmp/bundle-x86_64-unknown-linux-gnu/tauri.AppImage",
-                "name": "zebar-${nextRelease.gitTag}-opt5-x64.AppImage",
-                "label": "${nextRelease.gitTag} Installer (Linux AppImage)"
-              }
-            ]
-          npm-publish: ${{ inputs.npm-publish }}
-          npm-token: ${{ secrets.NPM_TOKEN }}
-          npm-package-root: packages/client-api
-          npm-package-manager: pnpm
+          if [ -z "$(ls -A release-assets)" ]; then
+            echo "No release assets were found." >&2
+            exit 1
+          fi
+
+          (cd release-assets && sha256sum * > SHA256SUMS.txt)
+          ls -la release-assets
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          VERSION: v${{ inputs.version_number }}
+          DRAFT: ${{ inputs.draft }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARGS=("$VERSION" "--title" "$VERSION" "--generate-notes")
+          if [ "$DRAFT" = "true" ]; then
+            ARGS+=("--draft")
+          fi
+
+          ASSETS=()
+          [ -f "release-assets/zebar-$VERSION-x64.msi" ] && ASSETS+=("release-assets/zebar-$VERSION-x64.msi#$VERSION Installer (Windows x64)")
+          [ -f "release-assets/zebar-$VERSION-arm64.msi" ] && ASSETS+=("release-assets/zebar-$VERSION-arm64.msi#$VERSION Installer (Windows arm64)")
+          [ -f "release-assets/zebar-$VERSION.dmg" ] && ASSETS+=("release-assets/zebar-$VERSION.dmg#$VERSION Installer (macOS universal)")
+          [ -f "release-assets/zebar-$VERSION-x64.deb" ] && ASSETS+=("release-assets/zebar-$VERSION-x64.deb#$VERSION Installer (Linux .deb)")
+          [ -f "release-assets/zebar-$VERSION-x64.AppImage" ] && ASSETS+=("release-assets/zebar-$VERSION-x64.AppImage#$VERSION Installer (Linux AppImage)")
+          ASSETS+=("release-assets/SHA256SUMS.txt#SHA-256 Checksums")
+
+          gh release create "${ARGS[@]}" "${ASSETS[@]}"
