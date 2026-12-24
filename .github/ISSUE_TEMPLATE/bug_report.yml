@@ -1,7 +1,7 @@
 name: Bug report
 description: Report a bug in this community fork of Zebar
-title: "[bug]: "
-labels: ["bug"]
+title: '[bug]: '
+labels: ['bug']
 body:
   - type: markdown
     attributes:

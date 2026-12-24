@@ -24,8 +24,7 @@
   --island-bg-dark: rgba(12 16 26 / 78%);
   --island-border-dark: rgba(141 188 255 / 16%);
   --island-border-hover-dark: rgba(141 188 255 / 38%);
-  --island-shadow-dark:
-    0 4px 16px rgba(0 0 0 / 35%),
+  --island-shadow-dark: 0 4px 16px rgba(0 0 0 / 35%),
     inset 0 1px 0 rgba(255 255 255 / 6%);
 
   --pill-bg-dark: rgba(255 255 255 / 6%);
@@ -176,7 +175,9 @@
 i {
   margin-right: 6px;
   font-size: var(--icon-size);
-  transition: color 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    color 200ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html,

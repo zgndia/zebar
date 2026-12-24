@@ -80,7 +80,7 @@ export function createGlazeWmProvider(
           case WmEventType.WORKSPACE_ACTIVATED:
           case WmEventType.WORKSPACE_DEACTIVATED:
           case WmEventType.WORKSPACE_UPDATED:
-          case ('window_urgency_changed' as WmEventType): {
+          case 'window_urgency_changed' as WmEventType: {
             state = { ...state, ...(await getMonitorState()) };
             break;
           }
