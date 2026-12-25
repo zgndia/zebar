@@ -1,15 +1,30 @@
+use std::time::Duration;
+
 use async_trait::async_trait;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 
 use super::open_meteo_res::OpenMeteoRes;
-use crate::{
-  common::AsyncInterval,
-  providers::{
-    ip::IpProvider, CommonProviderState, Provider, ProviderInputMsg,
-    RuntimeType,
-  },
+use crate::providers::{
+  ip::IpProvider, CommonProviderState, Provider, ProviderInputMsg,
+  RuntimeType,
 };
+
+const HTTP_TIMEOUT: Duration = Duration::from_secs(10);
+const RETRY_BASE_SECS: u64 = 15;
+const RETRY_MAX_SECS: u64 = 300;
+
+fn retry_delay(
+  normal_interval_ms: u64,
+  consecutive_failures: u32,
+) -> Duration {
+  let normal = Duration::from_millis(normal_interval_ms);
+  let shift = consecutive_failures.saturating_sub(1).min(5);
+  let backoff_secs = RETRY_BASE_SECS
+    .saturating_mul(1u64 << shift)
+    .min(RETRY_MAX_SECS);
+  Duration::from_secs(backoff_secs).min(normal)
+}
 
 #[derive(Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -60,7 +75,10 @@ impl WeatherProvider {
     WeatherProvider {
       config,
       common,
-      http_client: Client::new(),
+      http_client: Client::builder()
+        .timeout(HTTP_TIMEOUT)
+        .build()
+        .unwrap_or_default(),
     }
   }
 
@@ -88,6 +106,7 @@ impl WeatherProvider {
       ])
       .send()
       .await?
+      .error_for_status()?
       .json::<OpenMeteoRes>()
       .await?;
 
@@ -158,13 +177,32 @@ impl Provider for WeatherProvider {
   }
 
   async fn start_async(&mut self) {
-    let mut interval = AsyncInterval::new(self.config.refresh_interval);
+    let mut consecutive_failures = 0u32;
+    let mut has_output = false;
+    let mut next_delay = Duration::ZERO;
 
     loop {
       tokio::select! {
-        _ = interval.tick() => {
-          let output = self.run_interval().await;
-          self.common.emitter.emit_output(output);
+        () = tokio::time::sleep(next_delay) => {
+          match self.run_interval().await {
+            Ok(output) => {
+              consecutive_failures = 0;
+              has_output = true;
+              self.common.emitter.emit_output(Ok(output));
+              next_delay = Duration::from_millis(self.config.refresh_interval);
+            }
+            Err(err) => {
+              consecutive_failures = consecutive_failures.saturating_add(1);
+              tracing::warn!("Failed to fetch weather: {err:#}");
+              if !has_output {
+                self.common.emitter.emit_output::<WeatherOutput>(Err(err));
+              }
+              next_delay = retry_delay(
+                self.config.refresh_interval,
+                consecutive_failures,
+              );
+            }
+          }
         }
         Some(message) = self.common.input.async_rx.recv() => {
           if let ProviderInputMsg::Stop = message {
@@ -173,5 +211,34 @@ impl Provider for WeatherProvider {
         }
       }
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use std::time::Duration;
+
+  use super::retry_delay;
+
+  #[test]
+  fn retry_delay_backs_off_and_caps_at_five_minutes() {
+    let one_hour_ms = 60 * 60 * 1000;
+    assert_eq!(retry_delay(one_hour_ms, 1), Duration::from_secs(15));
+    assert_eq!(retry_delay(one_hour_ms, 2), Duration::from_secs(30));
+    assert_eq!(retry_delay(one_hour_ms, 3), Duration::from_secs(60));
+    assert_eq!(retry_delay(one_hour_ms, 4), Duration::from_secs(120));
+    assert_eq!(retry_delay(one_hour_ms, 5), Duration::from_secs(240));
+    assert_eq!(retry_delay(one_hour_ms, 6), Duration::from_secs(300));
+    assert_eq!(
+      retry_delay(one_hour_ms, u32::MAX),
+      Duration::from_secs(300)
+    );
+  }
+
+  #[test]
+  fn retry_delay_never_exceeds_configured_interval() {
+    assert_eq!(retry_delay(5_000, 1), Duration::from_secs(5));
+    assert_eq!(retry_delay(5_000, 10), Duration::from_secs(5));
+    assert_eq!(retry_delay(0, 1), Duration::ZERO);
   }
 }

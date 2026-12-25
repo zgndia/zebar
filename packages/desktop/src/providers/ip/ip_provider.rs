@@ -54,6 +54,7 @@ impl IpProvider {
       .get("https://ipinfo.io/json")
       .send()
       .await?
+      .error_for_status()?
       .json::<IpinfoRes>()
       .await?;
 
