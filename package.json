@@ -23,7 +23,31 @@
   },
   "pnpm": {
     "overrides": {
-      "zod": "4.6.7"
+      "zod": "4.6.7",
+      "@babel/core": "^7.29.6",
+      "@babel/helpers": "^7.26.10",
+      "@simplewebauthn/server": "^13.3.2",
+      "better-auth": "^1.7.16",
+      "better-call": "^1.0.12",
+      "brace-expansion@1": "^1.1.12",
+      "brace-expansion@2": "^2.1.7",
+      "braces": "^3.0.3",
+      "browserslist": "^4.28.7",
+      "cross-spawn": "^7.1.1",
+      "defu": "^6.1.5",
+      "esbuild": "^0.25.0",
+      "glob": "^14.0.6",
+      "kysely": "^0.28.17",
+      "mdast-util-to-hast": "^13.2.1",
+      "micromatch": "^4.0.8",
+      "minimatch": "^11.0.8",
+      "picomatch": "^2.3.2",
+      "postcss-selector-parser": "^6.1.6",
+      "rollup": "^4.59.0",
+      "semver@6": "^6.3.2",
+      "seroval": "^1.6.8",
+      "valibot": "^1.4.2",
+      "yaml": "^2.8.3"
     },
     "patchedDependencies": {
       "smorf@1.5.1": "patches/smorf@1.5.1.patch"
